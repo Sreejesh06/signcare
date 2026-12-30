@@ -127,7 +127,7 @@ Every check below was executed against the live production deployment (`https://
 |---|---|---|
 | Static Type Safety | `npm run typecheck` | **PASS** — `0` TypeScript errors |
 | Production Build | `npm run build` | **PASS** — `13/13` Next.js routes compiled |
-| Visual & Physics Audit | `slop_audit.py . --design-md DESIGN.md` | **PASS** — `0 FAIL`, `0` co-occurring AI tells |
+| Visual & Accessibility Audit | Contrast, responsive `1440px`/`390px` layout & reduced-motion check | **PASS** — WCAG contrast verified, zero horizontal overflow |
 | 3× Cold-Start Reliability | 3× clean cold boots (`evidence.json`) | **3/3 PASS (100%)** — `1195ms`, `676ms`, `640ms` |
 | Live Health & Brand | `GET /`, `GET /signcare-logo.svg`, `GET /api/health` | **HTTP 200**, `sign_speak_configured: true` |
 | Live IRIS 5 WebRTC Mint | `POST /api/realtime/session` | **HTTP 200**, `mint_ok: true`, **`104ms`**, `2` ICE servers |
