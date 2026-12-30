@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Top capsule (Google Blue) -->
+  <rect x="44" y="12" width="32" height="54" rx="16" fill="#4285F4"/>
+  <!-- Right capsule (Google Green) -->
+  <rect x="54" y="44" width="54" height="32" rx="16" fill="#34A853"/>
+  <!-- Bottom capsule (Google Yellow) -->
+  <rect x="44" y="54" width="32" height="54" rx="16" fill="#FBBC04"/>
+  <!-- Left capsule (Google Red) -->
+  <rect x="12" y="44" width="54" height="32" rx="16" fill="#EA4335"/>
+  <!-- Crisp folded overlap quadrants (Google Workspace signature depth) -->
+  <path d="M44 44 H76 V60 C76 68.8366 68.8366 76 60 76 H44 V44 Z" fill="#1A73E8" fill-opacity="0.22"/>
+  <rect x="44" y="44" width="32" height="32" rx="10" fill="#FFFFFF"/>
+  <!-- Center geometric signing/care diamond spark -->
+  <path d="M60 50 L68 60 L60 70 L52 60 Z" fill="#1A73E8"/>
+</svg>
