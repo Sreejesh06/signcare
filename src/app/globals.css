@@ -2250,3 +2250,443 @@ body {
   60% { transform: scale(1.01); box-shadow: 0 0 0 10px rgba(21, 128, 61, 0); }
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21, 128, 61, 0); }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   FRIENDLY /APP SEGMENTED TABS & REDESIGNED PHARMACY RX STUDIO
+   ═══════════════════════════════════════════════════════════════ */
+.app-jump-pill {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.app-jump-pill.is-active {
+  background: #141413;
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.18);
+}
+
+.rx-studio {
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 20, 19, 0.09);
+  border-radius: 24px;
+  padding: 28px 30px;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 12px 32px rgba(20, 20, 19, 0.04);
+}
+
+.rx-studio-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.08);
+}
+
+.rx-studio-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #0F766E;
+}
+
+.rx-studio-title {
+  margin: 6px 0 0;
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #141413;
+}
+
+.rx-studio-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #575652;
+  max-width: 560px;
+  line-height: 1.5;
+}
+
+.rx-studio-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rx-studio-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(20, 20, 19, 0.12);
+  background: #FAF9F7;
+  color: #141413;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.rx-studio-preset:hover {
+  border-color: rgba(20, 20, 19, 0.3);
+  background: #FFFFFF;
+}
+
+.rx-studio-preset.is-active {
+  background: #141413;
+  border-color: #141413;
+  color: #FFFFFF;
+}
+
+.rx-studio-preset-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.rx-studio-preset-tag {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  opacity: 0.72;
+}
+
+.rx-studio-grid {
+  display: grid;
+  grid-template-columns: 1.38fr 0.92fr;
+  gap: 26px;
+  margin-top: 24px;
+  align-items: start;
+}
+
+.rx-studio-workbench {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rx-step-box {
+  background: #FAF9F7;
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rx-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rx-step-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #141413;
+  color: #FFFFFF;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rx-step-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #141413;
+}
+
+.rx-step-dates-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 20, 19, 0.1);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #141413;
+}
+
+.rx-studio-textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(20, 20, 19, 0.12);
+  background: #FFFFFF;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #141413;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.rx-studio-textarea:focus {
+  outline: 2px solid #0F766E;
+  outline-offset: 1px;
+}
+
+.rx-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rx-chip {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 118, 110, 0.22);
+  color: #0F766E;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.rx-facts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.rx-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 20, 19, 0.09);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #141413;
+}
+
+.rx-fact--alert {
+  background: #FEF2F2;
+  border-color: rgba(185, 28, 28, 0.25);
+  color: #B91C1C;
+}
+
+/* True 7-Column Single-Row Calendar Strip (Zero Orphan Day!) */
+.rx-week-grid {
+  display: grid;
+  gap: 7px;
+}
+
+.rx-week-cell {
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  border-radius: 12px;
+  padding: 9px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.rx-week-dow {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #787670;
+  text-transform: uppercase;
+}
+
+.rx-week-date {
+  font-size: 12px;
+  font-weight: 700;
+  color: #141413;
+  white-space: nowrap;
+}
+
+.rx-week-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.rx-week-slot {
+  background: rgba(15, 118, 110, 0.1);
+  color: #0F766E;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 5px;
+}
+
+.rx-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Right Preview: Clean Bottle Sticker Card */
+.rx-studio-sticker {
+  padding: 22px !important;
+  border-radius: 20px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rx-sticker-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rx-sticker-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #787670;
+}
+
+.rx-sticker-med {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #141413;
+}
+
+.rx-sticker-sub {
+  margin: 0;
+  font-size: 14px;
+  color: #575652;
+}
+
+.rx-sticker-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: #FEF2F2;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+  color: #B91C1C;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  margin-top: 2px;
+}
+
+.rx-sticker-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rx-sticker-empty-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.rx-sticker-empty-row strong {
+  display: block;
+  font-size: 14px;
+  color: #141413;
+}
+
+.rx-sticker-empty-row p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #575652;
+}
+
+.rx-sticker-qr-ghost {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  background: #FAF9F7;
+  border: 1px dashed rgba(20, 20, 19, 0.2);
+  color: #787670;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rx-script-preview {
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 20, 19, 0.08);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.rx-script-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #787670;
+  margin-bottom: 6px;
+}
+
+.rx-script-toggle {
+  border: none;
+  background: transparent;
+  color: #0F766E;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rx-script-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #575652;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rx-script-text.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+@media (max-width: 960px) {
+  .rx-studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .rx-week-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  .rx-studio {
+    padding: 20px 16px;
+  }
+}

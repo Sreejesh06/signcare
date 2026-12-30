@@ -2,20 +2,26 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
-import { Calendar, CheckCircle2, Download, ExternalLink, Pill, Printer, QrCode, Sparkles, Video } from "lucide-react";
+import { Calendar, CheckCircle2, Download, ExternalLink, Pill, Printer, QrCode, ShieldAlert, Sparkles, Video } from "lucide-react";
 import { buildTakeHomeQrUrl, decodePharmacyRx } from "@/lib/rx-decoder";
 
 const RX_PRESETS = [
   {
     label: "Amoxicillin 500mg (PO BID x7d)",
+    short: "Amoxicillin 500mg",
+    tag: "Antibiotic · 7d",
     text: "Amoxicillin 500mg: Take 1 cap PO BID x7d w/ food. Avoid sulfa. Finish all pills even if sore throat feels better.",
   },
   {
     label: "Albuterol Inhaler (Q6H PRN)",
+    short: "Albuterol Inhaler",
+    tag: "Rescue · PRN",
     text: "Albuterol 90mcg inhaler: Take 2 puffs Q6H PRN for shortness of breath. Rinse mouth after use. Seek care if wheezing worsens.",
   },
   {
     label: "Ibuprofen 400mg (TID x5d PC)",
+    short: "Ibuprofen 400mg",
+    tag: "Pain · 5d",
     text: "Ibuprofen 400mg: Take 1 tab PO TID x5d PC w/ food for pain. Do not take on empty stomach.",
   },
 ];
@@ -29,6 +35,13 @@ interface RxPillBottleCardProps {
   onTriggerTeachBack: (label: string, value: string, allergy?: string) => void;
 }
 
+const SLOT_SHORT: Record<string, string> = {
+  Morning: "AM",
+  Midday: "Noon",
+  Evening: "PM",
+  Bedtime: "Night",
+};
+
 export function RxPillBottleCard({
   recapVideoUrl,
   recapStatus,
@@ -39,6 +52,7 @@ export function RxPillBottleCard({
   const [rxInput, setRxInput] = useState(RX_PRESETS[0].text);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [mobileCardUrl, setMobileCardUrl] = useState<string | null>(null);
+  const [showFullScript, setShowFullScript] = useState(false);
 
   const decoded = useMemo(() => decodePharmacyRx(rxInput), [rxInput]);
 
@@ -56,7 +70,7 @@ export function RxPillBottleCard({
     QRCode.toDataURL(cardUrl, {
       width: 180,
       margin: 1,
-      color: { dark: "#161B1A", light: "#FFFFFF" },
+      color: { dark: "#141413", light: "#FFFFFF" },
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -69,125 +83,141 @@ export function RxPillBottleCard({
     };
   }, [recapVideoUrl, decoded]);
 
+  const busy = recapStatus === "queued" || recapStatus === "in_progress";
+
   return (
-    <section className="rx-bridge-card" aria-label="Pharmacy Prescription and Take-Home ASL Pill-Bottle Bridge">
-      <div className="rx-bridge-head">
+    <section className="rx-studio" aria-label="Pharmacy Prescription and Take-Home ASL Pill-Bottle Studio">
+      {/* Clean Single Header + High-Contrast Sample Presets */}
+      <div className="rx-studio-head">
         <div>
-          <span className="rx-kicker">
-            <Pill size={14} /> PHARMACY &amp; TAKE-HOME ASL BRIDGE · PUBMED 26238125
+          <span className="rx-studio-kicker">
+            <Pill size={13} aria-hidden="true" /> PHARMACY COUNTER &amp; TAKE-HOME QR STUDIO
           </span>
-          <h2>Decode Pill-Bottle English into Calendar Dates &amp; Native ASL</h2>
-          <p className="rx-sub">
-            Built for the 3-minute pharmacy counter and 10 PM at home — after human interpreters leave. Replaces cryptic
-            Latin abbreviations with concrete calendar dates, visual schedules, and a scannable ASL QR sticker.
+          <h1 className="rx-studio-title">Decode pill-bottle English into calendar dates &amp; ASL</h1>
+          <p className="rx-studio-sub">
+            Paste any prescription label to expand Latin codes, verify dosage via ASL Teach-Back, and print a scannable
+            720p ASL QR sticker.
           </p>
         </div>
-        <div className="rx-presets" role="group" aria-label="Sample pharmacy prescriptions">
-          {RX_PRESETS.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              className={`rx-preset-btn ${rxInput === preset.text ? "active" : ""}`}
-              onClick={() => setRxInput(preset.text)}
-            >
-              {preset.label}
-            </button>
-          ))}
+
+        <div className="rx-studio-presets" role="group" aria-label="Sample pharmacy prescriptions">
+          {RX_PRESETS.map((preset) => {
+            const isActive = rxInput === preset.text;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                aria-pressed={isActive}
+                className={`rx-studio-preset ${isActive ? "is-active" : ""}`}
+                onClick={() => setRxInput(preset.text)}
+              >
+                <span className="rx-studio-preset-name">{preset.short}</span>
+                <span className="rx-studio-preset-tag">{preset.tag}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="rx-grid">
-        <div className="rx-input-col">
-          <label className="rx-label" htmlFor="rx-raw-input">
-            Paste pharmacy label or discharge instructions
-          </label>
-          <textarea
-            id="rx-raw-input"
-            className="rx-textarea"
-            rows={3}
-            value={rxInput}
-            onChange={(e) => setRxInput(e.target.value)}
-            placeholder="e.g. Amoxicillin 500mg: Take 1 cap PO BID x7d w/ food..."
-          />
-
-          {decoded.abbreviationsExpanded.length > 0 && (
-            <div className="rx-abbrev-strip" aria-label="Decoded medical abbreviations">
-              {decoded.abbreviationsExpanded.map((a, idx) => (
-                <span key={`${a.code}-${idx}`} className="rx-abbrev-chip">
-                  <strong>{a.code}</strong> → {a.meaning}
-                </span>
-              ))}
+      {/* Main 2-Column Studio Grid */}
+      <div className="rx-studio-grid">
+        {/* LEFT WORKBENCH: Guided 1 -> 2 -> 3 Flow */}
+        <div className="rx-studio-workbench">
+          {/* Step 1: Prescription Input + Inline Decoded Latin Chips */}
+          <div className="rx-step-box">
+            <div className="rx-step-head">
+              <span className="rx-step-badge">1</span>
+              <label className="rx-step-title" htmlFor="rx-raw-input">
+                Pharmacy label or discharge instructions
+              </label>
             </div>
-          )}
-
-          <div className="rx-dates-bar">
-            <div className="rx-date-box">
-              <Calendar size={16} />
-              <div>
-                <span className="rx-date-label">
-                  {decoded.isPrn ? "AS-NEEDED (PRN) SAFETY SCHEDULE" : "EXACT CALENDAR DATES"}
-                </span>
-                <strong>
-                  {decoded.isPrn
-                    ? `${decoded.frequencyLabel} — Use only for symptoms`
-                    : `${decoded.startDateLabel} → ${decoded.endDateLabel} (${decoded.durationDays} days)`}
-                </strong>
+            <textarea
+              id="rx-raw-input"
+              className="rx-studio-textarea"
+              rows={2}
+              value={rxInput}
+              onChange={(e) => setRxInput(e.target.value)}
+              placeholder="e.g. Amoxicillin 500mg: Take 1 cap PO BID x7d w/ food..."
+            />
+            {decoded.abbreviationsExpanded.length > 0 && (
+              <div className="rx-chip-row" aria-label="Decoded Latin abbreviations">
+                {decoded.abbreviationsExpanded.map((a, idx) => (
+                  <span key={`${a.code}-${idx}`} className="rx-chip">
+                    <strong>{a.code}</strong> → {a.meaning}
+                  </span>
+                ))}
               </div>
-            </div>
-            <div className="rx-date-meta">
-              <span>{decoded.doseInstruction}</span>
-              <span>{decoded.frequencyLabel}</span>
-              {decoded.foodNote && <span>{decoded.foodNote}</span>}
-              {decoded.allergyWarning && (
-                <span className="rx-allergy-tag">Avoid: {decoded.allergyWarning}</span>
-              )}
-            </div>
+            )}
           </div>
 
-          {decoded.scheduleDays.length > 0 ? (
-            <div className="rx-calendar-strip" aria-label="Visual daily medication schedule">
-              {decoded.scheduleDays.map((day) => (
-                <div key={day.isoDate} className="rx-day-cell">
-                  <span className="rx-day-name">{day.dayName}</span>
-                  <strong className="rx-day-date">{day.shortLabel}</strong>
-                  <div className="rx-slots">
-                    {day.slots.map((slot) => (
-                      <span key={slot} className="rx-slot-pill">
-                        {slot}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
+          {/* Step 2: Summary Facts + True 7-Column Single-Row Schedule */}
+          <div className="rx-step-box">
+            <div className="rx-step-head">
+              <span className="rx-step-badge">2</span>
+              <span className="rx-step-title">
+                {decoded.isPrn ? "As-needed (PRN) safety schedule" : "Exact calendar schedule"}
+              </span>
+              <span className="rx-step-dates-pill">
+                <Calendar size={13} aria-hidden="true" />
+                {decoded.isPrn
+                  ? "Use only for symptoms"
+                  : `${decoded.startDateLabel} → ${decoded.endDateLabel} (${decoded.durationDays}d)`}
+              </span>
             </div>
-          ) : (
-            <div className="rx-prn-note" role="note">
-              <strong>PRN (As Needed):</strong> Do not take on a fixed daily timer. Use only when symptoms appear and do not exceed the maximum frequency.
-            </div>
-          )}
 
-          <div className="rx-actions">
+            <div className="rx-facts-row">
+              <span className="rx-fact">{decoded.doseInstruction}</span>
+              <span className="rx-fact">{decoded.frequencyLabel}</span>
+              {decoded.foodNote && <span className="rx-fact">{decoded.foodNote}</span>}
+              {decoded.allergyWarning && (
+                <span className="rx-fact rx-fact--alert">
+                  <ShieldAlert size={13} aria-hidden="true" /> Avoid: {decoded.allergyWarning}
+                </span>
+              )}
+            </div>
+
+            {decoded.scheduleDays.length > 0 ? (
+              <div
+                className="rx-week-grid"
+                style={{ gridTemplateColumns: `repeat(${decoded.scheduleDays.length}, minmax(0, 1fr))` }}
+                aria-label="Visual daily medication schedule"
+              >
+                {decoded.scheduleDays.map((day) => (
+                  <div key={day.isoDate} className="rx-week-cell">
+                    <span className="rx-week-dow">{day.dayName}</span>
+                    <strong className="rx-week-date">{day.shortLabel}</strong>
+                    <div className="rx-week-slots">
+                      {day.slots.map((slot) => (
+                        <span key={slot} className="rx-week-slot">
+                          {SLOT_SHORT[slot] || slot}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rx-prn-note" role="note">
+                <strong>PRN (As Needed):</strong> Do not take on a fixed daily timer. Use only when symptoms appear and
+                do not exceed the maximum frequency.
+              </div>
+            )}
+          </div>
+
+          {/* Step 3: Clear Action Bar (Always Above the Fold) */}
+          <div className="rx-action-bar">
             <button
               type="button"
-              className="btn-primary"
-              disabled={recapStatus === "queued" || recapStatus === "in_progress"}
+              className="btn-obsidian btn-obsidian--lg"
+              disabled={busy}
               onClick={() => onGenerateAslVideo(decoded.aslScript)}
             >
-              <Video size={16} />
-              {recapStatus === "queued" || recapStatus === "in_progress"
-                ? "Generating 720p ASL Video..."
-                : "Generate 720p ASL Pill-Bottle Video"}
+              <Video size={16} aria-hidden="true" />
+              {busy ? "Rendering 720p ASL Video..." : "Generate 720p ASL Video & QR"}
             </button>
             <button
               type="button"
-              className="btn-secondary"
-              onClick={() => onSignLive(decoded.aslScript)}
-            >
-              <Sparkles size={16} /> Sign Live Now
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
+              className="btn-outline-pill"
               onClick={() =>
                 onTriggerTeachBack(
                   decoded.medicationName,
@@ -198,61 +228,66 @@ export function RxPillBottleCard({
                 )
               }
             >
-              <CheckCircle2 size={16} /> Verify via ASL Teach-Back
+              <CheckCircle2 size={15} aria-hidden="true" style={{ marginRight: 6 }} />
+              Verify via ASL Teach-Back
+            </button>
+            <button
+              type="button"
+              className="btn-outline-pill"
+              onClick={() => onSignLive(decoded.aslScript)}
+            >
+              <Sparkles size={15} aria-hidden="true" style={{ marginRight: 6 }} />
+              Sign Live
             </button>
           </div>
         </div>
 
-        <div className="rx-sticker-col">
-          <div className="rx-sticker-card">
-            <div className="rx-sticker-top">
-              <span className="rx-sticker-badge">
-                <QrCode size={14} /> TAKE-HOME ASL BOTTLE STICKER
+        {/* RIGHT PREVIEW: Tactile Take-Home Pill-Bottle Sticker */}
+        <aside className="rx-studio-preview" aria-label="Take-home ASL bottle sticker preview">
+          <div className="rx-sticker-card rx-studio-sticker">
+            <div className="rx-sticker-head">
+              <span className="rx-sticker-tag">
+                <QrCode size={13} aria-hidden="true" /> TAKE-HOME ASL BOTTLE STICKER
               </span>
-              <strong>{decoded.medicationName}</strong>
-              <span className="rx-sticker-dates">
+              <h2 className="rx-sticker-med">{decoded.medicationName}</h2>
+              <p className="rx-sticker-sub">
                 {decoded.isPrn
                   ? `${decoded.doseInstruction} · ${decoded.frequencyLabel}`
                   : `${decoded.startDateLabel} – ${decoded.endDateLabel} · ${decoded.frequencyLabel}`}
-              </span>
+              </p>
               {decoded.allergyWarning ? (
-                <span className="rx-allergy-tag" style={{ alignSelf: "flex-start", marginTop: 4 }}>
-                  Avoid: {decoded.allergyWarning}
-                </span>
+                <div className="rx-sticker-alert">
+                  <ShieldAlert size={14} aria-hidden="true" /> Avoid: {decoded.allergyWarning}
+                </div>
               ) : null}
             </div>
 
             {recapVideoUrl ? (
               <div className="rx-sticker-ready">
-                <video
-                  className="rx-video-player"
-                  src={recapVideoUrl}
-                  controls
-                  playsInline
-                />
+                <video className="rx-video-player" src={recapVideoUrl} controls playsInline />
                 {qrDataUrl && (
                   <div className="rx-qr-row">
                     <img
                       src={qrDataUrl}
                       alt="Scannable QR code for patient's mobile ASL medication card"
-                      width={108}
-                      height={108}
+                      width={104}
+                      height={104}
                       className="rx-qr-img"
                     />
                     <div className="rx-qr-copy">
                       <strong>Scan on patient&apos;s phone</strong>
-                      <p>Opens the mobile ASL Medication Card with 720p video, exact dates &amp; warnings — zero app install.</p>
+                      <p>Opens the stateless /rx mobile ASL card — zero app install.</p>
                       <div className="rx-qr-btns">
                         {mobileCardUrl ? (
                           <a href={mobileCardUrl} target="_blank" rel="noreferrer" className="btn-mini">
-                            <ExternalLink size={14} /> Mobile Card
+                            <ExternalLink size={13} /> Mobile Card
                           </a>
                         ) : null}
                         <a href={recapVideoUrl} download="signcare-asl-care-plan.mp4" className="btn-mini">
-                          <Download size={14} /> MP4
+                          <Download size={13} /> MP4
                         </a>
                         <button type="button" className="btn-mini" onClick={() => window.print()}>
-                          <Printer size={14} /> Print Sticker
+                          <Printer size={13} /> Print
                         </button>
                       </div>
                     </div>
@@ -260,17 +295,36 @@ export function RxPillBottleCard({
                 )}
               </div>
             ) : (
-              <div className="rx-sticker-placeholder">
-                <p className="rx-asl-preview-label">ASL-STRUCTURED CARE SCRIPT (READY FOR SLG.3.MD)</p>
-                <p className="rx-asl-preview-text">{decoded.aslScript}</p>
-                <p className="rx-sticker-hint">
-                  Click <strong>Generate 720p ASL Pill-Bottle Video</strong> to render a real Sign-Speak ASL video and
-                  mint a scannable QR sticker for the medication bag.
-                </p>
+              <div className="rx-sticker-empty">
+                <div className="rx-sticker-empty-row">
+                  <div className="rx-sticker-qr-ghost" aria-hidden="true">
+                    <QrCode size={42} strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <strong>Ready to mint 720p ASL QR</strong>
+                    <p>
+                      Generates a Sign-Speak <code>slg.3.md</code> video and printable bottle sticker for 10 PM replay.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rx-script-preview">
+                  <div className="rx-script-preview-head">
+                    <span>ASL CARE SCRIPT</span>
+                    <button
+                      type="button"
+                      className="rx-script-toggle"
+                      onClick={() => setShowFullScript((v) => !v)}
+                    >
+                      {showFullScript ? "Hide full" : "Expand"}
+                    </button>
+                  </div>
+                  <p className={`rx-script-text ${showFullScript ? "is-expanded" : ""}`}>{decoded.aslScript}</p>
+                </div>
               </div>
             )}
           </div>
-        </div>
+        </aside>
       </div>
     </section>
   );

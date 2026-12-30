@@ -55,6 +55,7 @@ export function SignCareWorkspace() {
   const [recaps, setRecaps] = useState<RecapJobRecord[]>([]);
 
   // Settings & Demo Drawer state (exiled off the patient stage)
+  const [activeTab, setActiveTab] = useState<"consult" | "rx">("consult");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [slrModel, setSlrModel] = useState<"iris.5.view" | "iris.5.glance" | "iris.5.gaze">("iris.5.view");
   const [avatarId, setAvatarId] = useState<"v2-subject-2" | "v2-subject-1">("v2-subject-2");
@@ -101,6 +102,12 @@ export function SignCareWorkspace() {
   const voicedByItemRef = useRef<Map<string, string>>(new Map());
   const startingRef = useRef(false);
   const queueTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#rx-bridge") {
+      setActiveTab("rx");
+    }
+  }, []);
 
   useEffect(() => {
     roomRef.current = room;
@@ -722,10 +729,26 @@ export function SignCareWorkspace() {
             </div>
           </div>
 
-          <nav className="app-jump-pills" aria-label="Workspace sections">
-            <a href="#consult" className="app-jump-pill">Live Consult</a>
-            <a href="#rx-bridge" className="app-jump-pill">Pharmacy Rx &amp; QR</a>
-          </nav>
+          <div className="app-jump-pills" role="tablist" aria-label="Workspace mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "consult"}
+              className={`app-jump-pill ${activeTab === "consult" ? "is-active" : ""}`}
+              onClick={() => setActiveTab("consult")}
+            >
+              Live Consult
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "rx"}
+              className={`app-jump-pill ${activeTab === "rx" ? "is-active" : ""}`}
+              onClick={() => setActiveTab("rx")}
+            >
+              Pharmacy Rx &amp; QR
+            </button>
+          </div>
 
           <div className="topbar-actions">
             <button
@@ -755,6 +778,8 @@ export function SignCareWorkspace() {
       </header>
 
       <div className="page-shell app-page-shell" id="consult">
+      {activeTab === "consult" ? (
+        <>
       {/* Full-Width Room-Scale Turn Banner */}
       <section className={`turn-banner ${turnBanner.cls}`} role="status" aria-live="polite">
         <div className="turn-banner-main">
@@ -1083,6 +1108,53 @@ export function SignCareWorkspace() {
         </aside>
       </main>
 
+        </>
+      ) : (
+      <div id="rx-bridge">
+      <RxPillBottleCard
+        initialScript={intake?.care_plan_text || undefined}
+        recapVideoUrl={recaps[0]?.video_url || null}
+        recapStatus={recapBusy ? "in_progress" : recaps[0]?.status || null}
+        onGenerateAslVideo={(aslScript) => {
+          if (intake) setIntake({ ...intake, care_plan_text: aslScript });
+          void handleGenerateRecap(aslScript);
+        }}
+        onSignLive={(text) => {
+          setActiveTab("consult");
+          if (phase === "admitted" && clientRef.current) {
+            clientRef.current.renderAvatar(text);
+          } else {
+            setInfoBanner("Start Consult above to sign live on the avatar, or click Generate 720p ASL Pill-Bottle Video.");
+          }
+          void persistTurn({
+            speaker: "clinician_speech",
+            text,
+            model: phase === "admitted" ? "slg.3 (realtime)" : "rx_decoder",
+          });
+        }}
+        onTriggerTeachBack={(label, value, allergy) => {
+          const nextItems: SafetyItem[] = [{ kind: "dosage", label, value }];
+          if (allergy) {
+            nextItems.push({ kind: "allergy", label: "Avoid / Allergy", value: allergy });
+          }
+          setRxTeachBackItems(nextItems);
+          setTeachBackState("pending");
+          setActiveTab("consult");
+          setInfoBanner(`ASL Teach-Back active for ${label} — ask patient to confirm before saving.`);
+          if (phase === "admitted") {
+            clientRef.current?.renderAvatar(
+              `Please sign back to confirm: ${label}. ${value}.${allergy ? ` Safety warning: avoid ${allergy}.` : ""} Is this correct?`
+            );
+          }
+          setTimeout(() => {
+            teachBackRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 80);
+        }}
+      />
+
+      </div>
+      )}
+
       {/* Progressive Disclosure: Settings & Demo Drawer */}
       {drawerOpen ? (
         <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)}>
@@ -1243,51 +1315,6 @@ export function SignCareWorkspace() {
         </div>
       ) : null}
 
-      <div id="rx-bridge" className="section-divider-head">
-        <h2 className="section-editorial-title">From cryptic Latin to 10 PM clarity.</h2>
-        <p className="section-editorial-sub">
-          Decode pharmacy abbreviations into exact calendar dates, verify via ASL Teach-Back, and print a scannable mobile QR sticker.
-        </p>
-      </div>
-
-      <RxPillBottleCard
-        initialScript={intake?.care_plan_text || undefined}
-        recapVideoUrl={recaps[0]?.video_url || null}
-        recapStatus={recapBusy ? "in_progress" : recaps[0]?.status || null}
-        onGenerateAslVideo={(aslScript) => {
-          if (intake) setIntake({ ...intake, care_plan_text: aslScript });
-          void handleGenerateRecap(aslScript);
-        }}
-        onSignLive={(text) => {
-          if (phase === "admitted" && clientRef.current) {
-            clientRef.current.renderAvatar(text);
-          } else {
-            setInfoBanner("Start Consult above to sign live on the avatar, or click Generate 720p ASL Pill-Bottle Video.");
-          }
-          void persistTurn({
-            speaker: "clinician_speech",
-            text,
-            model: phase === "admitted" ? "slg.3 (realtime)" : "rx_decoder",
-          });
-        }}
-        onTriggerTeachBack={(label, value, allergy) => {
-          const nextItems: SafetyItem[] = [{ kind: "dosage", label, value }];
-          if (allergy) {
-            nextItems.push({ kind: "allergy", label: "Avoid / Allergy", value: allergy });
-          }
-          setRxTeachBackItems(nextItems);
-          setTeachBackState("pending");
-          setInfoBanner(`ASL Teach-Back active for ${label} — ask patient to confirm before saving.`);
-          if (phase === "admitted") {
-            clientRef.current?.renderAvatar(
-              `Please sign back to confirm: ${label}. ${value}.${allergy ? ` Safety warning: avoid ${allergy}.` : ""} Is this correct?`
-            );
-          }
-          setTimeout(() => {
-            teachBackRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 80);
-        }}
-      />
 
       <footer className="footer-note">
         <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
