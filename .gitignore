@@ -12,3 +12,6 @@ data/
 .DS_Store
 demo/
 pitch/
+
+next-env.d.ts
+tsconfig.tsbuildinfo
