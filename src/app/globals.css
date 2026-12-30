@@ -3342,3 +3342,45 @@ body {
     display: none;
   }
 }
+
+/* Clean Hero Horizon + Nav Link Polish */
+.saas-landing .hero-atmosphere {
+  position: relative;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.55) 54%, #FFFFFF 94%),
+    url("/assets/hero/horizon-meadow.png");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  min-height: 560px;
+  padding-bottom: 56px;
+}
+
+.saas-landing .hero-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: #141413;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.saas-landing .hero-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #141413;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease;
+}
+
+.saas-landing .hero-nav-cta:hover {
+  background: #2A2A28;
+  transform: translateY(-1px);
+}

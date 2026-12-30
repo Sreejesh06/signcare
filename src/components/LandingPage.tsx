@@ -161,25 +161,23 @@ export function LandingPage() {
       });
 
       gsap.from(".hero-stagger", {
-        y: 18,
-        opacity: 0,
-        duration: 0.72,
-        stagger: 0.08,
+        y: 14,
+        duration: 0.55,
+        stagger: 0.06,
         ease: "power3.out",
-        clearProps: "transform,opacity",
+        clearProps: "transform",
       });
 
       gsap.utils.toArray<HTMLElement>(".saas-reveal").forEach((el) => {
         gsap.from(el, {
-          y: 20,
-          opacity: 0,
-          duration: 0.65,
+          y: 16,
+          duration: 0.55,
           ease: "power3.out",
           immediateRender: false,
-          clearProps: "transform,opacity",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: el,
-            start: "top 88%",
+            start: "top 90%",
             once: true,
           },
         });
