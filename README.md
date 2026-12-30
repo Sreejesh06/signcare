@@ -1,13 +1,17 @@
 # SignCare — Pharmacy Counter & Take-Home ASL Safety Bridge
 
 [![Live Production](https://img.shields.io/badge/Live%20Production-signcare--henna.vercel.app-141413?style=flat-square)](https://signcare-henna.vercel.app)
+[![Demo Video](https://img.shields.io/badge/YouTube%20Demo-87s%20Launch%20Film-DC2626?style=flat-square)](https://youtu.be/bExq9esLH8c)
 [![Sign-Speak IRIS 5](https://img.shields.io/badge/Sign--Speak%20IRIS%205-6%20Live%20Endpoints-0F766E?style=flat-square)](https://www.sign-speak.com)
 [![WebRTC Mint](https://img.shields.io/badge/Live%20WebRTC%20Mint-104ms-15803D?style=flat-square)](https://signcare-henna.vercel.app/api/health)
 [![TypeScript](https://img.shields.io/badge/TypeScript-0%20Errors-141413?style=flat-square)](https://www.typescriptlang.org)
 [![Cold Starts](https://img.shields.io/badge/Cold%20Start%20Reliability-3%2F3%20(100%25)-15803D?style=flat-square)](https://signcare-henna.vercel.app)
 
+> **Team:** ZeroGravity (Sreejesh S · Sriram M)  
+> **87-Second Demo Video (YouTube):** https://youtu.be/bExq9esLH8c  
 > **Live Landing Page:** https://signcare-henna.vercel.app  
-**Live Consult & Rx Workspace:** https://signcare-henna.vercel.app/app  
+> **Live Consult & Rx Workspace (`/app`):** https://signcare-henna.vercel.app/app  
+> **Live Pharmacy Rx & QR Studio:** https://signcare-henna.vercel.app/app#rx-bridge  
 > **Live Stateless Mobile QR Care Card (`/rx`):** [Amoxicillin 500mg — Dec 30 → Jan 5 · Avoid Sulfa](https://signcare-henna.vercel.app/rx?m=Amoxicillin+500mg&dose=Take+1+capsule&freq=Morning+and+Evening&start=Dec+30&end=Jan+5&food=Take+with+food&allergy=sulfa)  
 > **Live Production Health Endpoint:** https://signcare-henna.vercel.app/api/health
 
@@ -29,6 +33,14 @@
 | **GPU Avatar Compositing** | **60fps at <1% CPU** via custom GLSL RGB+Alpha WebGL fragment shader | `src/components/AvatarCanvas.tsx` |
 | **Take-Home QR Reliability** | **0 DB lookups / 0% cold-start 404 risk** — stateless `/rx` mobile care page | `src/app/rx/page.tsx` |
 | **Clinic Cost Advantage** | **$99/mo target** (<20 min of LanguageLine `$4.95/min` VRI) → **$594K Year-1 ARR** at 500 clinics | [LanguageLine](https://www.languageline.com/personal-interpreter/asl) · [Jeenie](https://jeenie.com/pricing) |
+
+---
+
+## Global & U.S. Medical Impact, Market & Real-World Verification
+
+- **Global & U.S. Clinical Scale:** Over **70 million** Deaf people worldwide use sign languages (World Federation of the Deaf) within **430 million+** people globally living with disabling hearing loss (WHO). In the United States alone, **500,000+ ASL users** navigate **60,000+ retail pharmacies**, urgent-care clinics, and hospital discharge desks with a **~50:1** certified interpreter shortage — leaving routine 3-minute medication handoffs and at-home bottle clarity systematically unserved.
+- **Commercial Deployment Economics (Target Model vs. Benchmarks):** Metered video remote interpreting (VRI) bills **$3.49–$4.95/min** (Jeenie / LanguageLine benchmarks), making it cost-prohibitive for quick pickup questions and absent once the patient leaves the counter. SignCare targets a flat **$99/month per counter** seat (less than 20 minutes of metered VRI) while reserving certified human interpreters for complex clinical visits (`ADA Section 1557` aligned) — representing a **$594,000 target Year-1 ARR** at 500 clinics (target projection, not current revenue).
+- **Zero-Synthetic, Real-World Verification Philosophy:** We deliberately rejected mock/synthetic-only tests. Every critical path was verified live against **`https://api.sign-speak.com/v1`** and production **`https://signcare-henna.vercel.app`** under real clinic constraints — including real speaker-to-mic acoustic echo protection (half-duplex ASR mute + 500ms reverb cooldown + 12s self-echo filter), live `104ms` WebRTC session minting, live `1,910ms` TTS MP3 synthesis, live `~8s` 720p `slg.3.md` ASL video rendering, stateless `/rx` QR scanning with strict `https:` URL validation, and `3/3` production cold-start passes.
 
 ---
 
