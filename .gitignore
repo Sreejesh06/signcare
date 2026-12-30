@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+.vercel/
+.hackathon/
+data/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+demo/
+pitch/
