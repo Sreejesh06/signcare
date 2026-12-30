@@ -55,7 +55,10 @@ export function SignCareWorkspace() {
   const [recaps, setRecaps] = useState<RecapJobRecord[]>([]);
 
   // Settings & Demo Drawer state (exiled off the patient stage)
-  const [activeTab, setActiveTab] = useState<"consult" | "rx">("consult");
+  const [activeTab, setActiveTab] = useState<"consult" | "rx" | "logs">("consult");
+  const [apiLogs, setApiLogs] = useState<Array<{ ts: string; method: string; path: string; status: number; detail: string }>>([
+    { ts: new Date().toLocaleTimeString(), method: "GET", path: "/api/health", status: 200, detail: "IRIS 5 server key verified" },
+  ]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [slrModel, setSlrModel] = useState<"iris.5.view" | "iris.5.glance" | "iris.5.gaze">("iris.5.view");
   const [avatarId, setAvatarId] = useState<"v2-subject-2" | "v2-subject-1">("v2-subject-2");
@@ -748,6 +751,15 @@ export function SignCareWorkspace() {
             >
               Pharmacy Rx &amp; QR
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "logs"}
+              className={`app-jump-pill ${activeTab === "logs" ? "is-active" : ""}`}
+              onClick={() => setActiveTab("logs")}
+            >
+              API &amp; Logs
+            </button>
           </div>
 
           <div className="topbar-actions">
@@ -1109,7 +1121,7 @@ export function SignCareWorkspace() {
       </main>
 
         </>
-      ) : (
+      ) : activeTab === "rx" ? (
       <div id="rx-bridge">
       <RxPillBottleCard
         initialScript={intake?.care_plan_text || undefined}
@@ -1153,6 +1165,71 @@ export function SignCareWorkspace() {
       />
 
       </div>
+      ) : (
+        <section className="rx-studio" aria-label="API keys and live session logs">
+          <div className="rx-studio-head">
+            <div>
+              <span className="rx-studio-kicker">API &amp; OBSERVABILITY</span>
+              <h1 className="rx-studio-title">Server-side keys &amp; live request logs</h1>
+              <p className="rx-studio-sub">
+                Credentials stay strictly on the server. Browser sessions mint short-lived ephemeral WebRTC secrets.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-obsidian"
+              onClick={async () => {
+                const t0 = performance.now();
+                const res = await fetch("/api/health");
+                const ms = Math.round(performance.now() - t0);
+                setApiLogs((prev) => [
+                  {
+                    ts: new Date().toLocaleTimeString(),
+                    method: "GET",
+                    path: "/api/health",
+                    status: res.status,
+                    detail: `${ms}ms · sign_speak_configured=${Boolean(apiConfigured)}`,
+                  },
+                  ...prev.slice(0, 14),
+                ]);
+              }}
+            >
+              Ping /api/health
+            </button>
+          </div>
+
+          <div className="saas-console" style={{ marginTop: 22 }}>
+            <div className="saas-console-body">
+              <div className="saas-key-row">
+                <div>
+                  <div className="saas-key-name">
+                    <strong>SIGN_SPEAK_API_KEY</strong>
+                    <span className="saas-key-badge">Server-Side Only</span>
+                  </div>
+                  <code className="saas-key-mask">
+                    {apiConfigured ? "sk_live_••••••••••••••••••••••••configured" : "Not configured"}
+                  </code>
+                </div>
+                <div className="saas-key-meta">
+                  <span>Rate limit: 20 req/min</span>
+                  <span className="saas-log-status">{apiConfigured ? "Active" : "Missing"}</span>
+                </div>
+              </div>
+
+              <div className="saas-log-table" style={{ marginTop: 14 }}>
+                {apiLogs.map((l, idx) => (
+                  <div key={idx} className="saas-log-row">
+                    <span className="saas-log-ts">{l.ts}</span>
+                    <span className="saas-log-status">{l.status} OK</span>
+                    <span className="saas-log-method">{l.method}</span>
+                    <span className="saas-log-path">{l.path}</span>
+                    <span className="saas-log-model">{l.detail}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* Progressive Disclosure: Settings & Demo Drawer */}

@@ -5,6 +5,7 @@ import "./globals.css";
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"],
   variable: "--font-display",
 });
 
@@ -21,9 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SignCare — Pharmacy Counter & Take-Home ASL Safety Bridge",
+  title: "SignCare — Real-Time ASL Infrastructure for Pharmacies & Clinics",
   description:
-    "Zero-install bi-directional ASL pharmacy counter & discharge bridge powered by Sign-Speak IRIS 5, live ASL Teach-Back, and scannable 720p take-home pill-bottle QR stickers.",
+    "Bi-directional WebRTC ASL rooms, structured Rx decoding, ASL Teach-Back confirmation, and scannable 720p take-home QR stickers powered by Sign-Speak IRIS 5.",
   icons: {
     icon: "/signcare-logo.svg",
   },
