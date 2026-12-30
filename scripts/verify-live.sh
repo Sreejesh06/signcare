@@ -49,7 +49,7 @@ MINT_META="$(echo "${MINT_OUT}" | tail -n1)"
 MINT_CODE="$(echo "${MINT_META}" | awk '{print $1}')"
 MINT_SEC="$(echo "${MINT_META}" | awk '{print $2}')"
 
-if [[ "${MINT_CODE}" != "200" ]] || ! echo "${MINT_BODY}" | grep -q '"iceServers"'; then
+if [[ "${MINT_CODE}" != "200" ]] || ! echo "${MINT_BODY}" | grep -q '"ice_servers"'; then
   echo "FAIL: POST /api/realtime/session -> HTTP ${MINT_CODE} (${MINT_BODY})"
   exit 1
 fi
