@@ -668,11 +668,15 @@ export function SignCareWorkspace() {
     setDemoBusy(true);
     try {
       const sampleSigned = "I have a sore throat, no fever. I am not allergic to penicillin, sulfa.";
-      await persistTurn("patient", sampleSigned, "slr");
+      await persistTurn({
+        speaker: "patient_asl",
+        text: sampleSigned,
+        model: "iris.5.view (guided-demo)",
+      });
       void speakForClinician(sampleSigned);
       setRxTeachBackItems([
-        { label: "Medication", value: "Amoxicillin 500mg · Take 1 capsule, Morning & Evening (7 days)" },
-        { label: "Allergy", value: "Avoid sulfa (Penicillin cleared)" },
+        { kind: "dosage", label: "Amoxicillin 500mg", value: "Take 1 capsule, Morning & Evening (7 days)" },
+        { kind: "allergy", label: "Avoid / Allergy", value: "sulfa (Penicillin cleared)" },
       ]);
       setTeachBackState("pending");
       setTimeout(() => {
