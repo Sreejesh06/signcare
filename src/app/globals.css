@@ -3738,3 +3738,43 @@ body {
 .judge-demo-btn--primary:hover {
   background: #2B2B29;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   BALANCED /APP WORKSPACE LAYOUT & SINGLE-ROW STICKY TOPBAR
+   ═══════════════════════════════════════════════════════════════ */
+.stage-layout {
+  align-items: start;
+}
+
+.col-wing {
+  position: sticky;
+  top: 82px;
+  align-self: start;
+}
+
+.app-shell-bar-inner {
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+}
+
+.app-shell-left,
+.app-shell-actions,
+.app-jump-pills {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.app-shell-actions .btn--sm {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1080px) {
+  .app-shell-bar-inner {
+    flex-wrap: wrap !important;
+  }
+  .col-wing {
+    position: static;
+  }
+}

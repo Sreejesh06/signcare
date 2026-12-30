@@ -1012,6 +1012,64 @@ export function SignCareWorkspace() {
               </button>
             </form>
           </section>
+
+          {/* Compact Conversation Log with Quality Feedback */}
+          <section className="panel">
+            <div className="panel-kicker">Conversation ({turns.length})</div>
+            <div className="transcript-list">
+              {turns.length === 0 ? (
+                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
+                  Your conversation appears here as you sign and speak.
+                </p>
+              ) : (
+                turns.map((turn) => (
+                  <article
+                    key={turn.id}
+                    className={`turn-card ${
+                      turn.speaker === "patient_asl" ? "turn-card--patient" : "turn-card--clinician"
+                    }`}
+                  >
+                    <div className="turn-meta">
+                      <strong>{turn.speaker === "patient_asl" ? "Patient (ASL)" : "Clinician"}</strong>
+                      {turn.segment_id ? (
+                        <span style={{ display: "inline-flex", gap: "6px" }}>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label="Mark translation accurate"
+                            onClick={() => void handleSegmentFeedback(turn.segment_id!, "good")}
+                            style={{
+                              borderColor:
+                                feedbackSent[turn.segment_id] === "good"
+                                  ? "var(--accent-primary)"
+                                  : undefined,
+                            }}
+                          >
+                            <ThumbsUp size={13} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label="Flag translation error"
+                            onClick={() => void handleSegmentFeedback(turn.segment_id!, "bad")}
+                            style={{
+                              borderColor:
+                                feedbackSent[turn.segment_id] === "bad"
+                                  ? "var(--semantic-urgent)"
+                                  : undefined,
+                            }}
+                          >
+                            <ThumbsDown size={13} aria-hidden="true" />
+                          </button>
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="turn-text">{turn.text}</p>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
         </div>
 
         {/* Calm Clinical Wing */}
@@ -1124,63 +1182,6 @@ export function SignCareWorkspace() {
             </button>
           </section>
 
-          {/* Compact Conversation Log with Quality Feedback */}
-          <section className="panel">
-            <div className="panel-kicker">Conversation ({turns.length})</div>
-            <div className="transcript-list">
-              {turns.length === 0 ? (
-                <p style={{ margin: 0, fontSize: "14px", color: "var(--ink-muted)" }}>
-                  Your conversation appears here as you sign and speak.
-                </p>
-              ) : (
-                turns.map((turn) => (
-                  <article
-                    key={turn.id}
-                    className={`turn-card ${
-                      turn.speaker === "patient_asl" ? "turn-card--patient" : "turn-card--clinician"
-                    }`}
-                  >
-                    <div className="turn-meta">
-                      <strong>{turn.speaker === "patient_asl" ? "Patient (ASL)" : "Clinician"}</strong>
-                      {turn.segment_id ? (
-                        <span style={{ display: "inline-flex", gap: "6px" }}>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            aria-label="Mark translation accurate"
-                            onClick={() => void handleSegmentFeedback(turn.segment_id!, "good")}
-                            style={{
-                              borderColor:
-                                feedbackSent[turn.segment_id] === "good"
-                                  ? "var(--accent-primary)"
-                                  : undefined,
-                            }}
-                          >
-                            <ThumbsUp size={13} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            aria-label="Flag translation error"
-                            onClick={() => void handleSegmentFeedback(turn.segment_id!, "bad")}
-                            style={{
-                              borderColor:
-                                feedbackSent[turn.segment_id] === "bad"
-                                  ? "var(--semantic-urgent)"
-                                  : undefined,
-                            }}
-                          >
-                            <ThumbsDown size={13} aria-hidden="true" />
-                          </button>
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="turn-text">{turn.text}</p>
-                  </article>
-                ))
-              )}
-            </div>
-          </section>
         </aside>
       </main>
 
