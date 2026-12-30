@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
+  ArrowLeft,
   CheckCircle2,
   Download,
   FileVideo,
@@ -700,100 +702,31 @@ export function SignCareWorkspace() {
   }, [teachBackState, safetyItems.length, avatarSigning, asrLive, phase, signingState, queuePos]);
 
   return (
-    <div className="editorial-root">
-      {/* Sunlit Painterly Atmospheric Horizon + Floating Editorial Nav */}
-      <section className="hero-horizon" aria-label="SignCare overview">
-        <header className="hero-nav">
-          <a href="/" className="brand-row" style={{ textDecoration: "none", color: "inherit" }}>
-            <img src="/signcare-logo.svg" alt="SignCare logo" width={30} height={30} className="brand-logo" />
-            <span className="hero-brand-name">SIGNCARE</span>
-          </a>
-          <nav className="hero-nav-links" aria-label="Primary navigation">
-            <a href="#consult">Consult Room</a>
-            <a href="#rx-bridge">Rx Bridge</a>
-            <a href="#safeguards">Safeguards</a>
-            <a href="#iris5">IRIS 5 Stack</a>
+    <div className="app-workspace-root">
+      <header className="app-topbar">
+        <div className="app-topbar-inner">
+          <div className="app-topbar-left">
+            <Link href="/" className="app-back-link">
+              <ArrowLeft size={15} aria-hidden="true" />
+              Overview
+            </Link>
+            <span className="app-topbar-sep" aria-hidden="true" />
+            <div className="brand-row">
+              <img src="/signcare-logo.svg" alt="SignCare logo" width={28} height={28} className="brand-logo" />
+              <div>
+                <div className="app-brand-title">SignCare Live Workspace</div>
+                <div className="app-brand-sub">
+                  Room {room?.code || "..."} · {apiConfigured ? "IRIS 5 Connected" : "API Key Required"}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav className="app-jump-pills" aria-label="Workspace sections">
+            <a href="#consult" className="app-jump-pill">Live Consult</a>
+            <a href="#rx-bridge" className="app-jump-pill">Pharmacy Rx &amp; QR</a>
           </nav>
-          <div className="hero-nav-actions">
-            <button
-              type="button"
-              className="btn-ghost-nav"
-              aria-label="Open settings and demo mode"
-              onClick={() => setDrawerOpen(true)}
-            >
-              <Settings size={15} aria-hidden="true" />
-              Settings
-            </button>
-            <a href="#consult" className="btn-obsidian">
-              Open Live Room
-            </a>
-          </div>
-        </header>
 
-        <div className="hero-center">
-          <h1 className="hero-headline">
-            The new standard
-            <br />
-            in pharmacy ASL
-          </h1>
-          <p className="hero-subhead">
-            Bridge the 3-minute pharmacy counter and 10 PM at home — decode cryptic pill bottles into exact calendar
-            dates, live ASL Teach-Back, and scannable 720p ASL QR stickers.
-          </p>
-          <div className="hero-cta-row">
-            <button
-              type="button"
-              className="btn-obsidian btn-obsidian--lg"
-              onClick={() => {
-                document.getElementById("consult")?.scrollIntoView({ behavior: "smooth" });
-                if (!isLive && apiConfigured !== false) void startLiveBridge();
-              }}
-            >
-              {isLive ? "Live Consult Active" : "Start Live Consult"}
-            </button>
-            <a href="#rx-bridge" className="btn-outline-pill">
-              Try Rx Decoder ↓
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Restrained Monochrome Clinical Evidence Strip */}
-      <section className="trust-strip" aria-label="Clinical evidence and accessibility standards">
-        <p className="trust-caption">Grounded in peer-reviewed Deaf pharmacy safety &amp; accessibility standards</p>
-        <div className="trust-logos">
-          <span>PMC10703513</span>
-          <span>PUBMED 26238125</span>
-          <span>NAD JULY 2026</span>
-          <span>ADA §1557</span>
-          <span>SIGN-SPEAK IRIS 5</span>
-        </div>
-      </section>
-
-      {/* Hairline-Divided 3-Column Editorial Metrics */}
-      <section className="editorial-metrics" aria-label="Verified clinical and runtime metrics">
-        <div className="metric-col">
-          <div className="metric-val">12%</div>
-          <div className="metric-label">Deaf ASL patients taking meds unsure (PMC10703513)</div>
-        </div>
-        <div className="metric-col">
-          <div className="metric-val">104ms</div>
-          <div className="metric-label">Live Sign-Speak IRIS 5 WebRTC session mint</div>
-        </div>
-        <div className="metric-col">
-          <div className="metric-val">720p</div>
-          <div className="metric-label">Native ASL pill-bottle QR video — zero app install</div>
-        </div>
-      </section>
-
-      <div className="page-shell" id="consult">
-        <div className="section-editorial-head">
-          <div>
-            <h2 className="section-editorial-title">Designed for safety. Built for home.</h2>
-            <p className="section-editorial-sub">
-              One-fovea bi-directional ASL consultation room with explicit Teach-Back and one-tap human interpreter escalation.
-            </p>
-          </div>
           <div className="topbar-actions">
             <button
               type="button"
@@ -805,8 +738,8 @@ export function SignCareWorkspace() {
                 );
               }}
             >
-              <UserCheck size={16} aria-hidden="true" />
-              {interpreterRequested ? "Interpreter Requested" : "Request Human Interpreter"}
+              <UserCheck size={15} aria-hidden="true" />
+              {interpreterRequested ? "Interpreter Requested" : "Human Interpreter"}
             </button>
             <button
               type="button"
@@ -814,12 +747,14 @@ export function SignCareWorkspace() {
               aria-label="Open settings and demo mode"
               onClick={() => setDrawerOpen(true)}
             >
-              <Settings size={16} aria-hidden="true" />
+              <Settings size={15} aria-hidden="true" />
               Settings &amp; Demo
             </button>
           </div>
         </div>
+      </header>
 
+      <div className="page-shell app-page-shell" id="consult">
       {/* Full-Width Room-Scale Turn Banner */}
       <section className={`turn-banner ${turnBanner.cls}`} role="status" aria-live="polite">
         <div className="turn-banner-main">
@@ -1353,42 +1288,6 @@ export function SignCareWorkspace() {
           }, 80);
         }}
       />
-
-      <section id="safeguards" className="safeguards-band" aria-label="Clinical safeguards and IRIS 5 architecture">
-        <div className="section-divider-head" style={{ marginTop: 0 }}>
-          <h2 className="section-editorial-title">Complementarity by design.</h2>
-          <p className="section-editorial-sub">
-            Engineered for real clinic acoustics, Deaf visual ergonomics, and full Sign-Speak IRIS 5 production reliability.
-          </p>
-        </div>
-        <div id="iris5" className="safeguards-grid">
-          <div className="safeguard-col">
-            <span className="safeguard-kicker">01 · HUMAN INTERPRETERS FIRST</span>
-            <h3>Never replaces certified interpreters</h3>
-            <p>
-              Built strictly for the unserved 3-minute pharmacy pickup and 10 PM home gap after interpreters leave.
-              Includes one-tap human interpreter escalation honoring NAD July 2026, EUD Complementarity, and ADA §1557.
-            </p>
-          </div>
-          <div className="safeguard-col">
-            <span className="safeguard-kicker">02 · END THE SILENT DEAF NOD</span>
-            <h3>Explicit ASL Teach-Back safety gate</h3>
-            <p>
-              Negation-aware intake extraction and PRN-safe prescription decoding surface allergies and exact calendar
-              dates for explicit patient confirmation before any care plan is printed.
-            </p>
-          </div>
-          <div className="safeguard-col">
-            <span className="safeguard-kicker">03 · FULL IRIS 5 STACK</span>
-            <h3>Six live Sign-Speak production endpoints</h3>
-            <p>
-              Unites WebRTC WHIP (<code>slr-continuous</code> + <code>sign-activity-detection</code>), 60fps WebGL alpha{" "}
-              <code>slg</code> avatar rendering, half-duplex echo-guarded <code>audio/speech</code>, 720p{" "}
-              <code>slg.3.md</code> QR care cards, and <code>iris.5.gaze</code> clip fallback.
-            </p>
-          </div>
-        </div>
-      </section>
 
       <footer className="footer-note">
         <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>

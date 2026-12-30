@@ -1,5 +1,5 @@
-import { SignCareWorkspace } from "@/components/SignCareWorkspace";
+import { LandingPage } from "@/components/LandingPage";
 
 export default function HomePage() {
-  return <SignCareWorkspace />;
+  return <LandingPage />;
 }

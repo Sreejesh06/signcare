@@ -6,7 +6,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-0%20Errors-141413?style=flat-square)](https://www.typescriptlang.org)
 [![Cold Starts](https://img.shields.io/badge/Cold%20Start%20Reliability-3%2F3%20(100%25)-15803D?style=flat-square)](https://signcare-henna.vercel.app)
 
-> **Live Production App:** https://signcare-henna.vercel.app  
+> **Live Landing Page:** https://signcare-henna.vercel.app  
+**Live Consult & Rx Workspace:** https://signcare-henna.vercel.app/app  
 > **Live Stateless Mobile QR Care Card (`/rx`):** [Amoxicillin 500mg — Dec 30 → Jan 5 · Avoid Sulfa](https://signcare-henna.vercel.app/rx?m=Amoxicillin+500mg&dose=Take+1+capsule&freq=Morning+and+Evening&start=Dec+30&end=Jan+5&food=Take+with+food&allergy=sulfa)  
 > **Live Production Health Endpoint:** https://signcare-henna.vercel.app/api/health
 
@@ -113,7 +114,7 @@ Every check below was executed against the live production deployment (`https://
 | Gate | Command / Request | Measured Result |
 |---|---|---|
 | Static Type Safety | `npm run typecheck` | **PASS** — `0` TypeScript errors |
-| Production Build | `npm run build` | **PASS** — `12/12` Next.js routes compiled |
+| Production Build | `npm run build` | **PASS** — `13/13` Next.js routes compiled |
 | Visual & Physics Audit | `slop_audit.py . --design-md DESIGN.md` | **PASS** — `0 FAIL`, `0` co-occurring AI tells |
 | 3× Cold-Start Reliability | 3× clean cold boots (`evidence.json`) | **3/3 PASS (100%)** — `1195ms`, `676ms`, `640ms` |
 | Live Health & Brand | `GET /`, `GET /signcare-logo.svg`, `GET /api/health` | **HTTP 200**, `sign_speak_configured: true` |
@@ -163,7 +164,8 @@ npm run typecheck && npm run build
 ```text
 src/
 ├── app/
-│   ├── page.tsx                        # Editorial landing & live SignCare workspace
+│   ├── page.tsx                        # Dedicated GSAP ScrollTrigger editorial landing page
+│   ├── app/page.tsx                    # Focused Live Consult Room & Pharmacy Rx Workspace
 │   ├── rx/page.tsx                     # Stateless mobile-first Deaf Take-Home ASL Care Card
 │   ├── layout.tsx                      # Typography, metadata & custom SVG brand mark
 │   ├── globals.css                     # Gallery-white editorial system & @media print sticker rules

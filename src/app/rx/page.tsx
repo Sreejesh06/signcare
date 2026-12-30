@@ -45,7 +45,7 @@ export default async function TakeHomeRxPage({
             <div className="rx-mobile-sub">Take-Home ASL Medication Card</div>
           </div>
         </div>
-        <Link href="/" className="btn btn--sm" style={{ textDecoration: "none" }}>
+        <Link href="/app" className="btn btn--sm" style={{ textDecoration: "none" }}>
           Live Consult
         </Link>
       </header>
