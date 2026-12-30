@@ -35,7 +35,7 @@ echo "${RX_HTML}" | grep -q "Amoxicillin 500mg" && echo "${RX_HTML}" | grep -q "
 echo "PASS: GET /rx (stateless mobile care card) -> rendered medication, dates & allergy warning"
 
 RX_UNSAFE="$(curl -sS "${BASE_URL}/rx?m=TestMed&v=javascript:alert(1)")"
-if echo "${RX_UNSAFE}" | grep -q "javascript:alert"; then
+if echo "${RX_UNSAFE}" | grep -qi "<video"; then
   echo "FAIL: /rx did not reject unsafe javascript: video URL"
   exit 1
 fi

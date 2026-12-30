@@ -15,3 +15,4 @@ pitch/
 
 next-env.d.ts
 tsconfig.tsbuildinfo
+!.env.example
