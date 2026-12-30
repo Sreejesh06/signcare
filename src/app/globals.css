@@ -3664,3 +3664,77 @@ body {
 .minimal-footer-links a:hover {
   color: #141413;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   1-CLICK NO-WEBCAM / JUDGE QUICK DEMO BAR (/app)
+   ═══════════════════════════════════════════════════════════════ */
+.judge-demo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #FAF9F7;
+  border: 1px solid rgba(20, 20, 19, 0.09);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.judge-demo-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #575652;
+  flex-wrap: wrap;
+}
+
+.judge-demo-badge {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: #0F766E;
+  background: rgba(15, 118, 110, 0.1);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.judge-demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.judge-demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 20, 19, 0.14);
+  background: #FFFFFF;
+  color: #141413;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease, border-color 0.15s ease;
+}
+
+.judge-demo-btn:hover {
+  border-color: rgba(20, 20, 19, 0.35);
+  background: #FFFFFF;
+}
+
+.judge-demo-btn--primary {
+  background: #141413;
+  border-color: #141413;
+  color: #FFFFFF;
+}
+
+.judge-demo-btn--primary:hover {
+  background: #2B2B29;
+}

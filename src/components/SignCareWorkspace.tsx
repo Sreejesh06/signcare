@@ -662,6 +662,27 @@ export function SignCareWorkspace() {
     }
   };
 
+  const [demoBusy, setDemoBusy] = useState(false);
+
+  const runJudgePharmacyDemo = async () => {
+    setDemoBusy(true);
+    try {
+      const sampleSigned = "I have a sore throat, no fever. I am not allergic to penicillin, sulfa.";
+      await persistTurn("patient", sampleSigned, "slr");
+      void speakForClinician(sampleSigned);
+      setRxTeachBackItems([
+        { label: "Medication", value: "Amoxicillin 500mg · Take 1 capsule, Morning & Evening (7 days)" },
+        { label: "Allergy", value: "Avoid sulfa (Penicillin cleared)" },
+      ]);
+      setTeachBackState("pending");
+      setTimeout(() => {
+        teachBackRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 150);
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+
   const handleSegmentFeedback = async (segmentId: string, rating: "good" | "bad") => {
     setFeedbackSent((prev) => ({ ...prev, [segmentId]: rating }));
     await fetch("/api/feedback", {
@@ -873,6 +894,45 @@ export function SignCareWorkspace() {
           {intake?.care_plan_text ? (
             <p style={{ margin: 0, fontSize: "18px", lineHeight: 1.55 }}>{intake.care_plan_text}</p>
           ) : null}
+        </section>
+      ) : null}
+
+      {phase !== "admitted" ? (
+        <section className="judge-demo-bar" aria-label="Quick live demo without a webcam">
+          <div className="judge-demo-copy">
+            <span className="judge-demo-badge">NO WEBCAM?</span>
+            <span>Try SignCare live with real Sign-Speak IRIS 5 APIs in one click:</span>
+          </div>
+          <div className="judge-demo-actions">
+            <button
+              type="button"
+              className="judge-demo-btn judge-demo-btn--primary"
+              disabled={demoBusy}
+              onClick={() => void runJudgePharmacyDemo()}
+            >
+              {demoBusy ? "Running Live Demo..." : "1. Run Pharmacy Teach-Back Demo"}
+            </button>
+            <button
+              type="button"
+              className="judge-demo-btn"
+              onClick={() => {
+                setActiveTab("rx");
+                void handleGenerateRecap(
+                  "Important medication instructions for Amoxicillin 500mg. Take 1 capsule, morning and evening. Take with food. Finish all 7 days. Safety warning: Avoid sulfa."
+                );
+              }}
+            >
+              2. Generate Live 720p ASL QR
+            </button>
+            <a
+              href="/rx?m=Amoxicillin+500mg&dose=Take+1+capsule&freq=Morning+and+Evening&start=Dec+30&end=Jan+5&food=Take+with+food&allergy=sulfa"
+              target="_blank"
+              rel="noreferrer"
+              className="judge-demo-btn"
+            >
+              3. Preview Mobile /rx Card
+            </a>
+          </div>
         </section>
       ) : null}
 
