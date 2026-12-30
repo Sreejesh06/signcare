@@ -31,7 +31,7 @@
 | **Live IRIS 5 Session Mint** | **104ms** production latency (`92ms–104ms`, 2 ICE servers, `slr` + `asr` + `slg`) | Live `POST /api/realtime/session` on Vercel (`iad1`) |
 | **720p Take-Home ASL Render** | **~8 seconds** end-to-end (`slg.3.md`, 720p MP4, `10.175s` native ASL clip) | Live `POST /api/recap` (`slggen_ffe9f982105146808a2f05c4bb58af62`) |
 | **GPU Avatar Compositing** | **60fps at <1% CPU** via custom GLSL RGB+Alpha WebGL fragment shader | `src/components/AvatarCanvas.tsx` |
-| **Take-Home QR Reliability** | **0 DB lookups / 0% cold-start 404 risk** — stateless `/rx` mobile care page | `src/app/rx/page.tsx` |
+| **Take-Home QR Reliability** | **0 DB lookups** — stateless URL-encoded `/rx` mobile care page (zero serverless DB dependency) | `src/app/rx/page.tsx` |
 | **Clinic Cost Advantage** | **$99/mo target** (<20 min of LanguageLine `$4.95/min` VRI) → **$594K Year-1 ARR** at 500 clinics | [LanguageLine](https://www.languageline.com/personal-interpreter/asl) · [Jeenie](https://jeenie.com/pricing) |
 
 ---
@@ -53,7 +53,7 @@ Peer-reviewed Deaf care center research (**PubMed 26238125**) traced preventable
 | **3-Minute Pharmacy Counter** | No interpreter booked; `$3.49–$4.95/min` VRI metered minutes discourage quick pickup questions | **104ms** zero-install WebRTC room with hands-free `slr-continuous` + `sign-activity-detection` | Eliminates back-and-forth typing (**88.9%** D/HH preference, CHI 2025) |
 | **Allergy & Dosage Check** | Silent *"Deaf nod"* hides misunderstandings on sulfa/penicillin allergies & dosing | **Explicit ASL Teach-Back Gate** (`YES — Correct` / `Sign Again`) + negation-aware intake | Catches `"not allergic to penicillin, sulfa"` & `"no fever"` before dispensing |
 | **Cryptic Pill-Bottle Label** | `Take 1 cap PO BID x7d w/ food` or `2 puffs Q6H PRN` left in Latin jargon | **20+ Latin codes** decoded into concrete calendar dates (`Dec 30 → Jan 5`) + **PRN safety guard** | Directly implements **PubMed 26238125** calendar-date & visual-schedule recommendations |
-| **10 PM in the Kitchen** | English-only paper leaflet; no interpreter present; VRI session is gone forever | Printable **Pill-Bottle QR Sticker** → stateless `/rx` mobile card with **720p native ASL video** | **0 app installs, 0 logins, 0% serverless 404 risk** — replays exact dosage in ASL on demand |
+| **10 PM in the Kitchen** | English-only paper leaflet; no interpreter present; VRI session is gone forever | Printable **Pill-Bottle QR Sticker** → stateless `/rx` mobile card with **720p native ASL video** | **0 app installs, 0 logins, 0 DB lookups** — stateless `/rx` replays exact dosage in ASL on demand |
 | **Diagnosis / Informed Consent** | AI tools falsely claim to replace interpreters, violating NAD/EUD ethics | First-class **Request Human Interpreter** button (ADA & ACA Section 1557, `45 CFR 92.201`) | 100% aligned with **NAD July 2026** & **EUD Nov 2026** complementarity standards |
 
 ---
@@ -204,3 +204,31 @@ src/
 
 ## License
 MIT
+
+---
+
+## Architecture Map, Security & Clinical Safety Invariants
+
+### Repository Structure
+| Path | Responsibility |
+|---|---|
+| `src/app/page.tsx` + `src/components/LandingPage.tsx` | Editorial persona-first landing page (`/`) with interactive pill-bottle decoder preview |
+| `src/app/app/page.tsx` + `src/components/SignCareWorkspace.tsx` | Segmented clinical workspace (`/app`) uniting **Live Consult** and **Pharmacy Rx & QR Studio** |
+| `src/app/rx/page.tsx` | Stateless mobile take-home ASL care card (`/rx`) with strict `https:` video URL validation |
+| `src/components/RxPillBottleCard.tsx` + `src/lib/rx-decoder.ts` | PRN-safe Latin abbreviation decoder (`w/o` before `w/`), 7-column calendar schedule, and printable QR sticker |
+| `src/components/AvatarCanvas.tsx` | 60fps WebGL fragment shader compositing Sign-Speak's stacked RGB+Alpha transparent `slg` frames |
+| `src/lib/signspeak-webrtc.ts` + `src/lib/signspeak-server.ts` | Server-side Sign-Speak IRIS 5 client, WebRTC WHIP session lifecycle, and half-duplex speaker echo guard |
+| `src/lib/intake-extractor.ts` | Negation-aware, self-correction-safe clinical intake parser feeding the ASL Teach-Back confirmation gate |
+| `src/lib/rate-limit.ts` + `src/lib/store.ts` | Per-IP API rate limiter and SQLite room/telemetry store (uses `/tmp/signcare-data` on Vercel serverless; `/rx` requires zero DB state) |
+| `scripts/verify-live.sh` | Reproducible 7-point live production verification suite (`npm run verify:live`) |
+
+### Security & Clinical Safety Invariants
+1. **Strict Server-Side Secrets:** `SIGN_SPEAK_API_KEY` is never bundled into client JS; browsers receive only short-lived ephemeral WebRTC secrets minted via `POST /api/realtime/session` behind per-IP rate limiting (`src/lib/rate-limit.ts`).
+2. **Protocol Validation on `/rx`:** Take-home mobile QR cards validate `v=` video URLs strictly for `https:` and reject `javascript:` or non-HTTPS schemes before rendering `<video>`.
+3. **PRN Clinical Safety Guard:** As-needed (`PRN`) medications (e.g., Albuterol rescue inhalers) never fabricate a fixed course end date and never emit *"Do not stop early"* instructions (`src/lib/rx-decoder.ts`).
+4. **Scope & Complementarity Disclaimer:** SignCare is a communication and medication-comprehension aid — not a certified medical device and **never** a replacement for certified human ASL interpreters (`ADA Section 1557` / `45 CFR 92.201`).
+
+### One-Command Live Verification
+```bash
+npm run verify:live
+```
