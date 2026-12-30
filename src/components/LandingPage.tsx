@@ -140,7 +140,7 @@ export function LandingPage() {
             <a href="#why">Why SignCare</a>
             <a href="#decoder">Try Rx Decoder</a>
             <a href="#how">How it works</a>
-            <a href="#pricing">For Clinics</a>
+            <a href="#interpreters">Interpreters</a>
           </div>
 
           <Link href="/app" className="hero-nav-cta">
@@ -383,8 +383,8 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ─── 6. TRUST & INTERPRETER COMPLEMENTARITY (WHAT CLINICS & DEAF USERS NEED TO HEAR) ─── */}
-        <section className="saas-section saas-reveal">
+        {/* ─── 6. TRUST & INTERPRETER COMPLEMENTARITY ─── */}
+        <section id="interpreters" className="saas-section saas-reveal">
           <div className="trust-banner">
             <div className="trust-banner-left">
               <span className="saas-kicker">HUMAN INTERPRETERS STAY FIRST</span>
@@ -423,56 +423,6 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ─── 7. CLINIC PRICING (PLAIN ECONOMICS, ZERO DEV JARGON) ─── */}
-        <section id="pricing" className="saas-section saas-reveal">
-          <div className="saas-section-head">
-            <span className="saas-kicker">FOR PHARMACIES &amp; CLINICS</span>
-            <h2 className="saas-h2">
-              Predictable monthly access — <em className="serif-accent">not $4.95 every minute.</em>
-            </h2>
-            <p className="saas-lead">
-              Keep per-minute video interpreting for long clinical visits, and equip every pickup counter with instant
-              ASL counseling and printable QR stickers for a flat monthly rate.
-            </p>
-          </div>
-
-          <div className="saas-pricing-grid">
-            <article className="saas-price-card">
-              <div className="saas-price-tier">Independent Pharmacy &amp; Urgent Care</div>
-              <div className="saas-price-val">
-                <span className="saas-price-num">$99</span>
-                <span className="saas-price-per">/ month per counter</span>
-              </div>
-              <ul className="saas-price-list">
-                <li><Check size={14} /> Unlimited two-way ASL counter sessions</li>
-                <li><Check size={14} /> Pill-bottle decoder &amp; printable ASL QR stickers</li>
-                <li><Check size={14} /> Explicit ASL Teach-Back confirmation log</li>
-                <li><Check size={14} /> One-click handoff to your human interpreter line</li>
-              </ul>
-              <Link href="/app" className="btn-obsidian" style={{ width: "100%", justifyContent: "center" }}>
-                Start a Live Session <ArrowRight size={14} className="cta-arrow" />
-              </Link>
-            </article>
-
-            <article className="saas-price-card saas-price-card--muted">
-              <div className="saas-price-tier">Hospital &amp; Pharmacy Chain</div>
-              <div className="saas-price-val">
-                <span className="saas-price-num">Custom</span>
-                <span className="saas-price-per">multi-location rollout</span>
-              </div>
-              <ul className="saas-price-list">
-                <li><Check size={14} /> Multi-clinic staff sign-in &amp; compliance reporting</li>
-                <li><Check size={14} /> Direct pharmacy label &amp; discharge workflow integration</li>
-                <li><Check size={14} /> Custom routing to your certified VRI provider</li>
-                <li><Check size={14} /> Dedicated onboarding for pharmacy &amp; nursing teams</li>
-              </ul>
-              <Link href="/app#rx-bridge" className="btn-outline-pill" style={{ width: "100%", justifyContent: "center" }}>
-                Try the Pill-Bottle Decoder
-              </Link>
-            </article>
-          </div>
-        </section>
-
         {/* ─── 8. FINAL CTA ─── */}
         <section className="saas-final-cta saas-reveal">
           <h2 className="saas-h2">
@@ -492,9 +442,20 @@ export function LandingPage() {
           </div>
         </section>
 
-        <footer className="footer-note">
-          <span>SignCare · Built with Sign-Speak IRIS 5</span>
-          <span>Complements — never replaces — certified human ASL interpreters.</span>
+        <footer className="minimal-footer">
+          <div className="minimal-footer-left">
+            <Link href="/" className="minimal-footer-brand">
+              <img src="/signcare-logo.svg" alt="SignCare" width={20} height={20} />
+              <span>SignCare</span>
+            </Link>
+            <span className="minimal-footer-dot" aria-hidden="true">·</span>
+            <span className="minimal-footer-note">Complements — never replaces — certified human ASL interpreters.</span>
+          </div>
+          <div className="minimal-footer-links">
+            <Link href="/app">Live Counter</Link>
+            <Link href="/app#rx-bridge">Rx Decoder</Link>
+            <a href="https://github.com/Sreejesh06/signcare" target="_blank" rel="noreferrer">GitHub</a>
+          </div>
         </footer>
       </main>
     </div>

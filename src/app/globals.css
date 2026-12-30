@@ -3606,3 +3606,61 @@ body {
     padding: 24px 20px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   MINIMAL EDITORIAL FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+.minimal-footer {
+  margin-top: 28px;
+  padding: 26px 0 42px;
+  border-top: 1px solid rgba(20, 20, 19, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.minimal-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.minimal-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #141413;
+  text-decoration: none;
+}
+
+.minimal-footer-dot {
+  color: #A8A6A0;
+}
+
+.minimal-footer-note {
+  font-size: 13px;
+  color: #787670;
+}
+
+.minimal-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.minimal-footer-links a {
+  font-size: 13px;
+  font-weight: 500;
+  color: #575652;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.minimal-footer-links a:hover {
+  color: #141413;
+}
