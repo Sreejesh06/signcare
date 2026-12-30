@@ -716,7 +716,7 @@ export function SignCareWorkspace() {
               <div>
                 <div className="app-brand-title">SignCare Live Workspace</div>
                 <div className="app-brand-sub">
-                  Room {room?.code || "..."} · {apiConfigured ? "IRIS 5 Connected" : "API Key Required"}
+                  <span className={`live-dot ${apiConfigured ? "live-dot--on" : ""}`} aria-hidden="true" /> Room {room?.code || "..."} · {apiConfigured ? "IRIS 5 Connected" : "API Key Required"}
                 </div>
               </div>
             </div>

@@ -25,10 +25,30 @@ const PREVIEW_PRESETS = [
   },
 ];
 
+function handleCardMouseMove(e: React.MouseEvent<HTMLElement>) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+}
+
 export function LandingPage() {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const rxCleanRef = useRef<HTMLDivElement | null>(null);
   const [selectedPreset, setSelectedPreset] = useState(PREVIEW_PRESETS[0]);
+  const [activeCode, setActiveCode] = useState<string | null>(null);
   const decoded = useMemo(() => decodePharmacyRx(selectedPreset.raw), [selectedPreset]);
+
+  // Micro-morph when switching sample prescriptions
+  useEffect(() => {
+    setActiveCode(null);
+    if (!rxCleanRef.current) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.fromTo(
+      rxCleanRef.current,
+      { y: 6, opacity: 0.72, scale: 0.992 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.34, ease: "power2.out", clearProps: "transform" }
+    );
+  }, [selectedPreset]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -36,14 +56,26 @@ export function LandingPage() {
 
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      // Hero entrance (subtle y-lift, crisp full opacity)
+      // 1. Hairline top scroll-progress filament
+      gsap.to(".scroll-progress-bar", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.2,
+        },
+      });
+
+      // 2. Hero entrance (subtle y-lift, full contrast)
       gsap.fromTo(
         ".gsap-hero",
-        { y: 18, opacity: 0.85 },
+        { y: 18, opacity: 0.88 },
         { y: 0, opacity: 1, duration: 0.65, stagger: 0.08, ease: "power3.out", clearProps: "all" }
       );
 
-      // Staggered scroll reveals per band (never hides content before scrollTrigger fires)
+      // 3. Staggered scroll reveals per band (never hides content before scrollTrigger fires)
       gsap.utils.toArray<HTMLElement>(".gsap-band").forEach((band) => {
         const items = band.querySelectorAll(".gsap-item");
         if (!items.length) return;
@@ -62,6 +94,28 @@ export function LandingPage() {
           },
         });
       });
+
+      // 4. Tabular metric count-up when metrics band scrolls into view
+      gsap.utils.toArray<HTMLElement>(".metric-count").forEach((el) => {
+        const target = Number(el.dataset.target || "0");
+        const decimals = Number(el.dataset.decimals || "0");
+        const suffix = el.dataset.suffix || "";
+        const obj = { val: 0 };
+        gsap.to(obj, {
+          val: target,
+          duration: 1.05,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 92%",
+            once: true,
+          },
+          onUpdate: () => {
+            el.textContent = `${obj.val.toFixed(decimals)}${suffix}`;
+          },
+        });
+      });
+
       ScrollTrigger.refresh();
     }, rootRef);
 
@@ -70,6 +124,9 @@ export function LandingPage() {
 
   return (
     <div ref={rootRef} className="editorial-root">
+      {/* Hairline GSAP Scroll-Progress Filament */}
+      <div className="scroll-progress-bar" aria-hidden="true" />
+
       {/* 1. SUNLIT PAINTERLY HORIZON HERO */}
       <section className="hero-horizon" aria-label="SignCare overview">
         <header className="hero-nav">
@@ -87,8 +144,8 @@ export function LandingPage() {
             <Link href="/app#rx-bridge" className="btn-ghost-nav" style={{ textDecoration: "none" }}>
               Rx Decoder
             </Link>
-            <Link href="/app" className="btn-obsidian">
-              Open Live Room
+            <Link href="/app" className="btn-obsidian btn-arrow-hover">
+              Open Live Room <ArrowRight size={14} className="arrow-icon" aria-hidden="true" />
             </Link>
           </div>
         </header>
@@ -105,8 +162,8 @@ export function LandingPage() {
             scannable 720p native ASL videos.
           </p>
           <div className="hero-cta-row gsap-hero">
-            <Link href="/app" className="btn-obsidian btn-obsidian--lg">
-              Start Live Consult <ArrowRight size={16} aria-hidden="true" />
+            <Link href="/app" className="btn-obsidian btn-obsidian--lg btn-arrow-hover">
+              Start Live Consult <ArrowRight size={16} className="arrow-icon" aria-hidden="true" />
             </Link>
             <Link href="/app#rx-bridge" className="btn-outline-pill">
               Try Pharmacy Rx Bridge
@@ -130,22 +187,22 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3. HAIRLINE-DIVIDED EDITORIAL METRICS */}
+      {/* 3. HAIRLINE-DIVIDED EDITORIAL METRICS WITH TABULAR COUNT-UP */}
       <section className="editorial-metrics gsap-band" aria-label="Verified clinical statistics">
         <div className="metric-col gsap-item">
-          <div className="metric-val">12%</div>
+          <div className="metric-val metric-count" data-target="12" data-decimals="0" data-suffix="%">12%</div>
           <div className="metric-label">
             of Deaf ASL pharmacy patients actively take prescriptions without understanding them (PMC10703513)
           </div>
         </div>
         <div className="metric-col gsap-item">
-          <div className="metric-val">3.7×</div>
+          <div className="metric-val metric-count" data-target="3.7" data-decimals="1" data-suffix="×">3.7×</div>
           <div className="metric-label">
             greater odds of inadequate health literacy vs. hearing peers due to dense English paperwork (PMC13329732)
           </div>
         </div>
         <div className="metric-col gsap-item">
-          <div className="metric-val">88.9%</div>
+          <div className="metric-val metric-count" data-target="88.9" data-decimals="1" data-suffix="%">88.9%</div>
           <div className="metric-label">
             of D/HH participants preferred bi-directional AI over typing back and forth (Sign-Speak ACM CHI 2025)
           </div>
@@ -172,13 +229,13 @@ export function LandingPage() {
               native ASL video waiting right on the bottle at 10 PM.
             </p>
             <div style={{ marginTop: 24 }}>
-              <Link href="/app#rx-bridge" className="btn-obsidian">
-                Open Full Rx Decoder &amp; QR Printer <ArrowRight size={15} aria-hidden="true" />
+              <Link href="/app#rx-bridge" className="btn-obsidian btn-arrow-hover">
+                Open Full Rx Decoder &amp; QR Printer <ArrowRight size={15} className="arrow-icon" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          <div className="rx-preview-card gsap-item">
+          <div className="rx-preview-card interactive-sheen gsap-item" onMouseMove={handleCardMouseMove}>
             <div className="rx-preview-tabs" role="tablist" aria-label="Sample prescriptions">
               {PREVIEW_PRESETS.map((p) => (
                 <button
@@ -197,11 +254,29 @@ export function LandingPage() {
             <div className="rx-preview-block">
               <span className="rx-preview-label">BEFORE — CRYPTIC BOTTLE LABEL</span>
               <p className="rx-preview-raw">{selectedPreset.raw}</p>
+              {decoded.abbreviationsExpanded.length > 0 ? (
+                <div className="rx-code-chips" role="group" aria-label="Tap any Latin code to inspect">
+                  {decoded.abbreviationsExpanded.map((a, idx) => {
+                    const isOpen = activeCode === `${a.code}-${idx}`;
+                    return (
+                      <button
+                        key={`${a.code}-${idx}`}
+                        type="button"
+                        className={`rx-code-chip ${isOpen ? "is-open" : ""}`}
+                        onClick={() => setActiveCode(isOpen ? null : `${a.code}-${idx}`)}
+                      >
+                        <strong>{a.code}</strong>
+                        <span> → {a.meaning}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
 
             <div className="rx-preview-arrow" aria-hidden="true">↓ Decoded instantly by SignCare</div>
 
-            <div className="rx-preview-block rx-preview-block--clean">
+            <div ref={rxCleanRef} className="rx-preview-block rx-preview-block--clean">
               <span className="rx-preview-label rx-preview-label--teal">AFTER — CALENDAR DATES &amp; ASL SCRIPT</span>
               <div className="rx-preview-med">{decoded.medicationName}</div>
               <div className="rx-preview-meta">
@@ -266,7 +341,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 6. REAL PEOPLE, REAL USE CASES */}
+      {/* 6. REAL PEOPLE, REAL USE CASES (WITH CURSOR SHEEN) */}
       <section id="use-cases" className="landing-section landing-section--bordered gsap-band" aria-label="Real-world clinical use cases">
         <div className="landing-section-head gsap-item">
           <span className="landing-kicker">REAL-WORLD CLINICAL WORKFLOWS</span>
@@ -274,7 +349,7 @@ export function LandingPage() {
         </div>
 
         <div className="usecases-grid">
-          <article className="usecase-card gsap-item">
+          <article className="usecase-card interactive-sheen gsap-item" onMouseMove={handleCardMouseMove}>
             <div className="usecase-tag"><Sparkles size={14} /> Community Pharmacy Counter</div>
             <h3>3-minute antibiotic pickup</h3>
             <p>
@@ -284,7 +359,7 @@ export function LandingPage() {
             </p>
           </article>
 
-          <article className="usecase-card gsap-item">
+          <article className="usecase-card interactive-sheen gsap-item" onMouseMove={handleCardMouseMove}>
             <div className="usecase-tag"><CheckCircle2 size={14} /> Urgent-Care Discharge</div>
             <h3>Rescue inhaler safety (PRN)</h3>
             <p>
@@ -294,7 +369,7 @@ export function LandingPage() {
             </p>
           </article>
 
-          <article className="usecase-card gsap-item">
+          <article className="usecase-card interactive-sheen gsap-item" onMouseMove={handleCardMouseMove}>
             <div className="usecase-tag"><QrCode size={14} /> 10 PM at Home</div>
             <h3>Zero-install mobile replay</h3>
             <p>
@@ -358,8 +433,8 @@ export function LandingPage() {
             sticker right in your browser.
           </p>
           <div className="hero-cta-row">
-            <Link href="/app" className="btn-obsidian btn-obsidian--lg">
-              Launch Live Consult Room <ArrowRight size={16} aria-hidden="true" />
+            <Link href="/app" className="btn-obsidian btn-obsidian--lg btn-arrow-hover">
+              Launch Live Consult Room <ArrowRight size={16} className="arrow-icon" aria-hidden="true" />
             </Link>
             <Link
               href="/rx?m=Amoxicillin+500mg&dose=Take+1+capsule&freq=Morning+and+Evening&start=Dec+30&end=Jan+5&food=Take+with+food&allergy=sulfa"
